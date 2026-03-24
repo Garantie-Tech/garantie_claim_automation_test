@@ -1,5 +1,7 @@
 package Test;
 
+import java.util.List;
+
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.DataProvider;
@@ -9,25 +11,30 @@ import Base.BaseTest;
 
 public class claimsPageTest extends BaseTest{
 	
-	@BeforeTest
-	public void setUp() {
-		claimsPage=loginPage.login(prop.getProperty("email"), prop.getProperty("password"));
-	}
-	
-	@DataProvider(name = "planData")
-	public Object[][] getPlanData() {
-	    return new Object[][] {
-	    	{"2385"},
-	    	{"2482"}
-	    };
-	    	
-	    }
-	@Test(dataProvider = "planData")
-	public void Screenshot(String srn) throws InterruptedException  {
-		
-		claimsPage.pagesScreenshot(srn);
-	}
-	
+	private List<String> srns;
+
+    /**
+     * Setter to inject SRNs dynamically (from API/service).
+     */
+    public void setSrns(List<String> srns) {
+        this.srns = srns;
+    }
+
+    @BeforeTest
+    public void setUp() {
+        claimsPage = loginPage.login(prop.getProperty("email"), prop.getProperty("password"));
+    }
+
+    @Test
+    public void runScreenshots() throws InterruptedException {
+        if (srns == null || srns.isEmpty()) {
+            throw new IllegalArgumentException("No SRNs provided for test execution.");
+        }
+
+        for (String srn : srns) {
+            claimsPage.pagesScreenshot(srn);
+        }
+    }
 	
 
 }

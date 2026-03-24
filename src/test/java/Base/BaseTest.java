@@ -6,10 +6,11 @@ import org.openqa.selenium.WebDriver;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeTest;
 
+import com.claimsteam.screenshots.garantiePortal.Pages.GarantieLoginPage;
+import com.claimsteam.screenshots.garantiePortal.Pages.claimPage;
+import com.claimsteam.screenshots.garantiePortal.Pages.claimsPage;
+import com.claimsteam.screenshots.garantiePortal.factory.GarantieDriverFactory;
 
-import Pages.GarantieLoginPage;
-import Pages.claimsPage;
-import factory.GarantieDriverFactory;
 
 
 public class BaseTest {
@@ -18,6 +19,7 @@ public class BaseTest {
 	GarantieDriverFactory df;
 	protected GarantieLoginPage loginPage;
 	protected claimsPage claimsPage;
+	protected claimPage claimPage;
 	
 	@BeforeTest
 	public void setup() {
@@ -27,9 +29,9 @@ public class BaseTest {
 		loginPage=new GarantieLoginPage(driver);
 		
 	}
-	@AfterTest
+	/*@AfterTest
 	public void tearDown() {
 		df.quitDriver();
-	}
+	}*/
 
 }
