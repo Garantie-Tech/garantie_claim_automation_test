@@ -1,5 +1,6 @@
 package com.claimsteam.screenshots.garantiePortal.Pages;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,6 +9,8 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.claimsteam.screenshots.garantiePortal.constants.AppConstants;
 import com.claimsteam.screenshots.garantiePortal.exceptions.FrameworkException;
@@ -33,7 +36,7 @@ public class claimsPage {
 	private By clearSearch=By.xpath("(//input[@type='text']//following-sibling::div//button)[2]");
 	private By ClaimDetails=By.xpath("//button[text()='Claim Details']");
 	private By Decision=By.xpath("//button[text()='Decision']");
-	private By SettlementDetails=By.xpath("//button[text()='Settlement Details']");
+	private By SettlementDetails=By.xpath("//button[contains(text(),'Settlement Details')]");
 	private By claimStatus=By.xpath("//div[contains(@class,'inline-block px-3 py-0.5')]");
 	private By finalDocument=By.xpath("//button[text()='Final Documents']");
 	private By customerDoc=By.xpath("//button[text()='Customer Documents']");
@@ -50,8 +53,10 @@ public class claimsPage {
 	    }
 	}
 	public void search(String srn) {
+		eleUtil.waitForVisibilityOfElement(search, 30);
 		eleUtil.safeSendKeys(search, srn);
 		eleUtil.safeSendKeys(search, Keys.ENTER);
+		
 	}
 
 	
@@ -62,7 +67,9 @@ public class claimsPage {
 	
 	public WebElement getClaim(String srn) {
 		//clearSearchIfPresent();
+		
 		search(srn);
+		
 		By srnlocator=By.xpath("//div[@class='text-xl text-[#181D27] font-semibold']");
 		
 		//eleUtil.doSendKeysWithWait(search, srn, 40);
@@ -79,9 +86,9 @@ public class claimsPage {
 			//eleUtil.safeClickWebElement(claim);
 			
 				return claim;
-			
 		}
-			}
+		}
+			
 		
 			throw new FrameworkException("claim not found.");
 		
@@ -91,16 +98,20 @@ public class claimsPage {
 	}
 	
 	
-	
+	private By srnOnPage=By.xpath("//div[@class='text-xl text-[#181D27] font-semibold']");
 	public List<String> pagesScreenshot(String srn) throws InterruptedException {
-		Thread.sleep(10000);
+		WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+		wait.until(ExpectedConditions.urlContains("claims"));
+		//eleUtil.waitForVisibilityOfElement(logout, 30);
 		driver.navigate().refresh();
 		WebElement claim=getClaim(srn);
-		Thread.sleep(8000);
+		//Thread.sleep(5000);
+		//String SrnOnPage=eleUtil.safeGetText(srnOnPage);
+		wait.until(ExpectedConditions.textToBe(srnOnPage, srn));
 		//String status=getClaimStatus(claim);
 		By claimcards=By.xpath("//div[@class='flex justify-between items-center']");
 		eleUtil.safeClick(claimcards);
-		Thread.sleep(5000);
+		//Thread.sleep(5000);
 		String srnFolderPath=GarantieDriverFactory.createSrnFolder(srn);
 		List<String> pageNames = new ArrayList<>();
 		System.out.println(srnFolderPath);
@@ -108,9 +119,9 @@ public class claimsPage {
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Claim Details");
 			pageNames.add("Claim Details");
 			
-			eleUtil.safeClick(Decision);
+			/*eleUtil.safeClick(Decision);
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Decision");
-			pageNames.add("Decision");
+			pageNames.add("Decision");*/
 			
 			eleUtil.safeClick(SettlementDetails);
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Settlement Details");

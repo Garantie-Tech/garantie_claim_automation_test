@@ -38,6 +38,7 @@ public class GarantieLoginPage {
     }
 
     public claimsPage login(String email, String password) {
+    	
         enterEmail(email);
         enterPassword(password);
         clickSubmit();
@@ -46,12 +47,12 @@ public class GarantieLoginPage {
     }
     
     public claimPage logins(String email, String password) throws InterruptedException {
-    	Thread.sleep(2000);
+    	Thread.sleep(5000);
         enterEmail(email);
         enterPassword(password);
         clickSubmit();
         LoggerUtil.pass("Garantie portal logged in successfully");
-        Thread.sleep(1000);
+        Thread.sleep(5000);
         return new claimPage(driver);
     }
     
