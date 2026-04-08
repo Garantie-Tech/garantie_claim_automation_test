@@ -22,8 +22,7 @@ public interface ScreenshotRepository extends JpaRepository<ScreenshotRecord, Lo
  
 
  import com.claimsteam.screenshots.garantiePortal.entity.ScreenshotRecord;
- 
- import tools.jackson.databind.ObjectMapper;
+ import com.fasterxml.jackson.databind.ObjectMapper;
 
  import java.io.File;
  import java.io.IOException;
