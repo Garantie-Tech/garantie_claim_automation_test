@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -49,8 +50,8 @@ public class claimPage {
 	    }
 	}
 	public void search(String srn) {
-		eleUtil.doSendKeysWithWait(search, srn, AppConstants.LONG_DEFAUTT_WAIT);
-		eleUtil.doClick(searchIcon);
+		eleUtil.safeSendKeys(search, srn);
+		eleUtil.safeSendKeys(search, Keys.ENTER);
 	}
 
 	
@@ -75,7 +76,7 @@ public class claimPage {
 		String claimText=claim.findElement(serviceRequestNumber).getText().trim();
 		if(claimText.contains(srn)) {
 			
-		//	claim.click();
+			eleUtil.safeClickWebElement(claim);
 			
 				return claim;
 			
@@ -97,33 +98,33 @@ public class claimPage {
 		//Thread.sleep(8000);
 		//String status=getClaimStatus(claim);
 		By claimcards=By.xpath("//div[@class='flex justify-between items-center']");
-		eleUtil.doClickWithWait(claimcards, 30);
+		eleUtil.safeClick(claimcards);
 		Thread.sleep(5000);
 		String srnFolderPath=GarantieDriverFactory.createSrnFolder(srn);
 		
 		System.out.println(srnFolderPath);
-			eleUtil.doClickWithWait(ClaimDetails, 30);
+		eleUtil.safeClick(ClaimDetails);
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Claim Details");
 			
 			
-			eleUtil.doClickWithWait(Decision,30);
+			eleUtil.safeClick(Decision);
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Decision");
 			
 			
-			eleUtil.doClickWithWait(SettlementDetails, 30);
+			eleUtil.safeClick(SettlementDetails);
 			GarantieDriverFactory.getScreenshot(srnFolderPath, "Settlement Details");
 			
 			
 			List<WebElement> finalDoc=eleUtil.getElements(finalDocument);
 			List<WebElement> CustDoc=eleUtil.getElements(customerDoc);
 			if(!finalDoc.isEmpty()) {
-				eleUtil.doClick(finalDocument);
+				eleUtil.safeClick(finalDocument);
 				GarantieDriverFactory.getScreenshot(srnFolderPath, "FinalDocument");
 				
 				
 			}
 			if(!CustDoc.isEmpty()) {
-				eleUtil.doClick(customerDoc);
+				eleUtil.safeClick(customerDoc);
 				GarantieDriverFactory.getScreenshot(srnFolderPath, "CustomerDocument");
 
 			}

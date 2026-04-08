@@ -46,12 +46,12 @@ public class GarantieLoginPage {
     }
     
     public claimPage logins(String email, String password) throws InterruptedException {
-    	Thread.sleep(5000);
+    	Thread.sleep(2000);
         enterEmail(email);
         enterPassword(password);
         clickSubmit();
         LoggerUtil.pass("Garantie portal logged in successfully");
-        Thread.sleep(5000);
+        Thread.sleep(1000);
         return new claimPage(driver);
     }
     

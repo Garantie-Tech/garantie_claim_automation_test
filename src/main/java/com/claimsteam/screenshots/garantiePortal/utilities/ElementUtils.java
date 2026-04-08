@@ -8,10 +8,14 @@ import java.util.List;
 
 import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.ElementNotInteractableException;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoAlertPresentException;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.NoSuchFrameException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -24,6 +28,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.claimsteam.screenshots.garantiePortal.exceptions.FrameworkException;
 
+//import exceptions.FrameworkException;
+
 public class ElementUtils {
 
 	// SRP
@@ -34,6 +40,115 @@ public class ElementUtils {
 		this.driver = driver;
 	}
 
+    // ✅ Safe Click (handles stale + intercepted)
+    public void safeClick(By locator) {
+    	WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+        for (int i = 0; i < 3; i++) {
+            try {
+                WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
+                element.click();
+                return;
+            } catch (StaleElementReferenceException | ElementClickInterceptedException e) {
+                WebElement element = driver.findElement(locator);
+                ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
+                ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
+            }
+        }
+        throw new FrameworkException("Failed to click element after retries: " + locator);
+    }
+
+    // ✅ Safe SendKeys (handles stale + intercepted)
+    public void safeSendKeys(By locator, String text) {
+    	WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+        for (int i = 0; i < 3; i++) {
+            try {
+                WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+                element.clear();
+                element.sendKeys(text);
+                return;
+            } catch (StaleElementReferenceException e) {
+                // retry
+            } catch (ElementClickInterceptedException e) {
+                WebElement element = driver.findElement(locator);
+                ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
+                element.sendKeys(text);
+                return;
+            }
+        }
+        throw new FrameworkException("Failed to send keys after retries: " + locator);
+    }
+    
+	public void safeSendKeys(By locator, Keys enter) {
+		WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+        for (int i = 0; i < 3; i++) {
+            try {
+                WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+                element.clear();
+                element.sendKeys(enter);
+                return;
+            } catch (StaleElementReferenceException e) {
+                // retry
+            } catch (ElementClickInterceptedException e) {
+                WebElement element = driver.findElement(locator);
+                ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
+                element.sendKeys(enter);
+                return;
+            }
+        }
+        throw new FrameworkException("Failed to send keys after retries: " + locator);
+		
+	}
+
+    // ✅ Safe GetText (handles stale)
+    public String safeGetText(By locator) {
+    	WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+        for (int i = 0; i < 3; i++) {
+            try {
+                WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+                return element.getText();
+            } catch (StaleElementReferenceException e) {
+                // retry
+            }
+        }
+        throw new FrameworkException("Failed to get text after retries: " + locator);
+    }
+    
+    public String safeGetTextWebelement(WebElement locator) { 
+		int attempts = 0;
+		while (attempts < 3) {
+			try { 
+				String text=locator.getText();
+				return text; 
+				} 
+			catch (StaleElementReferenceException e) {
+				attempts++;
+				} 
+			}
+		throw new FrameworkException("Failed to get text after retries: " + locator);
+		}
+
+    // ✅ Scroll and Click
+    public void scrollAndClick(By locator) {
+    	WebDriverWait wait=new WebDriverWait(driver,Duration.ofSeconds(30));
+        WebElement element = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
+        safeClick(locator);
+    }
+    
+    public void safeClickWebElement(WebElement locator) { 
+		int attempts = 0;
+		while (attempts < 3) {
+			try { 
+				locator.click(); 
+				return; 
+				} 
+			catch (StaleElementReferenceException e) {
+				attempts++;
+				} 
+			} 
+		throw new FrameworkException("Element kept going stale: " + locator); }
+    
+    
 	public By getBy(String locatorType, String locatorValue) {
 		By by = null;
 
@@ -417,6 +532,27 @@ public class ElementUtils {
 		return wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
 	}
 
+	
+	/**
+	 * An expectation for text fetched for webElement is equal to given value
+	 * 
+	 * 
+	 * @param locator
+	 * @param timeOut
+	 * @param value
+	 * @return 
+	 */
+	public boolean waitForTextToBe(By locator, int timeOut, String value) {
+		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(timeOut));
+		try {
+			wait.until(ExpectedConditions.textToBe(locator,value));
+			return true;
+		} catch (TimeoutException e) {
+			System.out.println("Text should be equal to "+value);
+		}
+		return false;
+	}
+	
 	public String waitForTitleContains(String titleFraction, int timeOut) {
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(timeOut));
 
@@ -656,6 +792,8 @@ public class ElementUtils {
 		String flag = wait.until(ExpectedConditions.jsReturnsValue("return document.readyState === 'complete'")).toString();
 		return Boolean.parseBoolean(flag);
 	}
+
+
 	
 	
 

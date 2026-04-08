@@ -8,6 +8,9 @@ import java.io.InputStream;
 import java.util.Properties;
 import java.util.logging.FileHandler;
 
+import javax.imageio.ImageIO;
+
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -15,15 +18,26 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.safari.SafariDriver;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.openqa.selenium.devtools.DevTools;
+import org.openqa.selenium.devtools.HasDevTools;
+
+//import org.openqa.selenium.devtools.v144.page.model.Screenshot;
 
 import com.claimsteam.screenshots.garantiePortal.exceptions.FrameworkException;
 import com.google.common.io.Files;
+
+import ru.yandex.qatools.ashot.AShot;
+import ru.yandex.qatools.ashot.Screenshot;
+import ru.yandex.qatools.ashot.shooting.ShootingStrategies;
 
 public class GarantieDriverFactory {
 
 	WebDriver driver;
 	Properties GarantieProps;
 	static optionsManager optionsManager;
+	
 	
 	public static ThreadLocal<WebDriver> tlDriver= new ThreadLocal<WebDriver>();
 	
@@ -56,7 +70,7 @@ public class GarantieDriverFactory {
 			throw new FrameworkException("No browser found..");
 		}
 		getDriver().get(GarantieProps.getProperty("url"));
-		getDriver().manage().window().maximize();
+		//getDriver().manage().window().maximize();
 		//getDriver().manage().deleteAllCookies();
 		return getDriver();
 	}
@@ -68,18 +82,15 @@ public class GarantieDriverFactory {
 	}
 	
 	public Properties initProp() {
+		Resource resource = new ClassPathResource("config/Garantie.config.qa.properties");
 		GarantieProps=new Properties();
 		try {
-			FileInputStream ip=new FileInputStream("./src/test/Resources/config/Garantie.config.qa.properties");
-			
-			GarantieProps.load(ip);
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			GarantieProps.load(resource.getInputStream());
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		
 		return GarantieProps;
 	}
     public static String createSrnFolder(String srn) {
@@ -94,6 +105,8 @@ public class GarantieDriverFactory {
     }
 	
     public static String getScreenshot(String srnFolderPath, String pageName) {
+    	/*getDriver().manage().window().maximize();
+    	//getDriver().manage().window().setSize(new Dimension(1920, 3000));
         File srcFile = ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.FILE);
 
         // Use SRN folder created by createSrnFolder
@@ -109,8 +122,23 @@ public class GarantieDriverFactory {
             e.printStackTrace();
         }
 
-        return path;
-    }
+        return path;*/
+    	  Screenshot screenshot = new AShot()
+    		        .shootingStrategy(ShootingStrategies.viewportPasting(1000))
+    		        .takeScreenshot(getDriver());
+
+    		    String path = srnFolderPath + "/" + pageName + ".png";
+    		    File destination = new File(path);
+
+    		    try {
+    		        ImageIO.write(screenshot.getImage(), "PNG", destination);
+    		    } catch (IOException e) {
+    		        e.printStackTrace();
+    		    }
+
+    		    return path;
+    		}
+    
 	
 	
 	public static void quitDriver() {
